@@ -15,7 +15,7 @@ class DesignationController extends Controller
 
     public function index(): Response
     {
-        $this->authorize('viewAny', Designation::class);
+        $this->authorize('manage-departments');
 
         return $this->renderInertia('HR/Designations/Index', [
             'designations' => Designation::with('department')->paginate($this->getPerPage()),
@@ -25,7 +25,7 @@ class DesignationController extends Controller
 
     public function create(): Response
     {
-        $this->authorize('create', Designation::class);
+        $this->authorize('manage-departments');
 
         return $this->renderInertia('HR/Designations/Create', [
             'departments' => $this->deptRepo->all(),
@@ -34,13 +34,14 @@ class DesignationController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $this->authorize('create', Designation::class);
+        $this->authorize('manage-departments');
         $validated = $request->validate([
             'department_id' => 'required|exists:departments,id',
-            'code' => 'required|string|max:50|unique:designations,code',
-            'title' => 'required|string|max:255',
+            'name' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'status' => 'required|in:active,inactive',
+            'grade' => 'nullable|string|max:20',
+            'sort_order' => 'nullable|integer|min:0',
+            'is_active' => 'boolean',
         ]);
 
         Designation::create($validated);
@@ -51,7 +52,7 @@ class DesignationController extends Controller
     public function edit(int $id): Response
     {
         $designation = Designation::findOrFail($id);
-        $this->authorize('update', $designation);
+        $this->authorize('manage-departments');
 
         return $this->renderInertia('HR/Designations/Edit', [
             'designation' => $designation,
@@ -62,13 +63,14 @@ class DesignationController extends Controller
     public function update(Request $request, int $id): RedirectResponse
     {
         $designation = Designation::findOrFail($id);
-        $this->authorize('update', $designation);
+        $this->authorize('manage-departments');
         $validated = $request->validate([
             'department_id' => 'required|exists:departments,id',
-            'code' => 'required|string|max:50|unique:designations,code,' . $id,
-            'title' => 'required|string|max:255',
+            'name' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'status' => 'required|in:active,inactive',
+            'grade' => 'nullable|string|max:20',
+            'sort_order' => 'nullable|integer|min:0',
+            'is_active' => 'boolean',
         ]);
 
         $designation->update($validated);
@@ -79,7 +81,7 @@ class DesignationController extends Controller
     public function destroy(int $id): RedirectResponse
     {
         $designation = Designation::findOrFail($id);
-        $this->authorize('delete', $designation);
+        $this->authorize('manage-departments');
         $designation->delete();
 
         return $this->redirectRoute('hr.designations.index', 'Designation deleted successfully');

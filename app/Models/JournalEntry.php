@@ -20,13 +20,12 @@ class JournalEntry extends Model
         'branch_id',
         'entry_number',
         'entry_date',
+        'type',
         'reference_type',
         'reference_id',
         'description',
-        'total_debit',
-        'total_credit',
-        'is_posted',
         'posted_at',
+        'posted_by',
         'status',
     ];
 
@@ -34,9 +33,6 @@ class JournalEntry extends Model
     {
         return [
             'entry_date' => 'date',
-            'total_debit' => 'decimal:2',
-            'total_credit' => 'decimal:2',
-            'is_posted' => 'boolean',
             'posted_at' => 'datetime',
             'deleted_at' => 'datetime',
         ];

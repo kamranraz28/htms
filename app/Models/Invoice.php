@@ -26,11 +26,9 @@ class Invoice extends Model
         'subtotal',
         'tax_amount',
         'discount_amount',
-        'total_amount',
+        'total_due',
         'paid_amount',
         'balance_amount',
-        'payment_status',
-        'invoice_type',
         'notes',
         'status',
     ];
@@ -43,11 +41,21 @@ class Invoice extends Model
             'subtotal' => 'decimal:2',
             'tax_amount' => 'decimal:2',
             'discount_amount' => 'decimal:2',
-            'total_amount' => 'decimal:2',
+            'total_due' => 'decimal:2',
             'paid_amount' => 'decimal:2',
             'balance_amount' => 'decimal:2',
             'deleted_at' => 'datetime',
         ];
+    }
+
+    public function getTotalAmountAttribute()
+    {
+        return $this->total_due;
+    }
+
+    public function setTotalAmountAttribute($value)
+    {
+        $this->total_due = $value;
     }
 
     public function property(): BelongsTo

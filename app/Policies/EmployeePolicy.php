@@ -12,36 +12,26 @@ class EmployeePolicy
 
     public function viewAny(User $user): bool
     {
-        return $user->can('employees.view');
+        return $user->can('manage-employees');
     }
 
     public function view(User $user, Employee $employee): bool
     {
-        return $user->can('employees.view');
+        return $user->can('manage-employees');
     }
 
     public function create(User $user): bool
     {
-        return $user->can('employees.create');
+        return $user->can('manage-employees');
     }
 
     public function update(User $user, Employee $employee): bool
     {
-        return $user->can('employees.update');
+        return $user->can('manage-employees');
     }
 
     public function delete(User $user, Employee $employee): bool
     {
-        return $user->can('employees.delete');
-    }
-
-    public function restore(User $user, Employee $employee): bool
-    {
-        return $user->can('employees.restore');
-    }
-
-    public function forceDelete(User $user, Employee $employee): bool
-    {
-        return $user->can('employees.force-delete');
+        return $user->can('manage-employees');
     }
 }

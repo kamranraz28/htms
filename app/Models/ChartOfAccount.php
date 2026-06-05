@@ -22,10 +22,11 @@ class ChartOfAccount extends Model
         'code',
         'name',
         'description',
+        'account_type',
         'opening_balance',
         'current_balance',
         'is_active',
-        'is_default',
+        'is_system',
     ];
 
     protected function casts(): array

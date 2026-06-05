@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Restaurant;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreMenuItemRequest;
+use App\Models\MenuCategory;
 use App\Models\MenuItem;
+use App\Models\Outlet;
 use App\Repositories\MenuItemRepository;
 use App\Repositories\OutletRepository;
 use Illuminate\Http\RedirectResponse;
@@ -20,26 +22,29 @@ class MenuItemController extends Controller
 
     public function index(): Response
     {
-        $this->authorize('viewAny', MenuItem::class);
+        $this->authorize('manage-menu');
 
         return $this->renderInertia('Restaurant/MenuItems/Index', [
-            'menuItems' => $this->menuItemRepo->paginate($this->getPerPage()),
+            'items' => MenuItem::with('outlet', 'menuCategory')->orderBy('created_at', 'desc')->get(),
             'filters' => $this->getFilterParams(),
         ]);
     }
 
     public function create(): Response
     {
-        $this->authorize('create', MenuItem::class);
+        $this->authorize('manage-menu');
 
         return $this->renderInertia('Restaurant/MenuItems/Create', [
             'outlets' => $this->outletRepo->all(),
+            'categories' => MenuCategory::orderBy('name')->get(),
         ]);
     }
 
     public function store(StoreMenuItemRequest $request): RedirectResponse
     {
-        $this->menuItemRepo->create($request->validated());
+        $data = $request->validated();
+        $data = $this->normalizeMenuItemData($data);
+        $this->menuItemRepo->create($data);
 
         return $this->redirectRoute('restaurant.menu-items.index', 'Menu item created successfully');
     }
@@ -47,7 +52,7 @@ class MenuItemController extends Controller
     public function show(int $id): Response
     {
         $menuItem = $this->menuItemRepo->findOrFail($id);
-        $this->authorize('view', $menuItem);
+        $this->authorize('manage-menu');
 
         return $this->renderInertia('Restaurant/MenuItems/Show', [
             'menuItem' => $menuItem->load('outlet', 'menuCategory', 'modifiers', 'recipes'),
@@ -57,49 +62,63 @@ class MenuItemController extends Controller
     public function edit(int $id): Response
     {
         $menuItem = $this->menuItemRepo->findOrFail($id);
-        $this->authorize('update', $menuItem);
+        $this->authorize('manage-menu');
 
         return $this->renderInertia('Restaurant/MenuItems/Edit', [
             'menuItem' => $menuItem,
             'outlets' => $this->outletRepo->all(),
+            'categories' => MenuCategory::orderBy('name')->get(),
         ]);
     }
 
     public function update(Request $request, int $id): RedirectResponse
     {
         $menuItem = $this->menuItemRepo->findOrFail($id);
-        $this->authorize('update', $menuItem);
+        $this->authorize('manage-menu');
         $validated = $request->validate([
-            'outlet_id' => 'required|exists:outlets,id',
-            'menu_category_id' => 'nullable|exists:menu_categories,id',
-            'property_id' => 'required|exists:properties,id',
-            'code' => 'required|string|max:50|unique:menu_items,code,' . $id,
+            'outlet_id' => 'nullable|exists:outlets,id',
+            'category_id' => 'required|exists:menu_categories,id',
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
             'cost' => 'nullable|numeric|min:0',
             'tax_percentage' => 'nullable|numeric|min:0|max:100',
-            'is_taxable' => 'boolean',
+            'ingredients' => 'nullable|string',
+            'is_vegetarian' => 'boolean',
             'is_available' => 'boolean',
-            'is_featured' => 'boolean',
-            'allergen_info' => 'nullable|array',
-            'ingredients' => 'nullable|array',
-            'nutritional_info' => 'nullable|array',
-            'preparation_time' => 'nullable|integer|min:0',
-            'image' => 'nullable|string|max:255',
-            'display_order' => 'nullable|integer|min:0',
-            'status' => 'required|in:active,inactive',
+            'sort_order' => 'nullable|integer|min:0',
         ]);
 
+        $validated = $this->normalizeMenuItemData($validated);
         $this->menuItemRepo->update($id, $validated);
 
         return $this->redirectRoute('restaurant.menu-items.index', 'Menu item updated successfully');
     }
 
+    private function normalizeMenuItemData(array $data): array
+    {
+        if (isset($data['cost']) && !isset($data['cost_price'])) {
+            $data['cost_price'] = $data['cost'];
+        }
+        unset($data['cost'], $data['unit']);
+
+        if (isset($data['outlet_id'])) {
+            $outlet = Outlet::find($data['outlet_id']);
+            $data['property_id'] = $outlet?->property_id;
+            $data['outlet_id'] = $outlet?->id;
+        }
+
+        if (isset($data['ingredients']) && is_string($data['ingredients'])) {
+            $data['ingredients'] = array_map('trim', explode(',', $data['ingredients']));
+        }
+
+        return $data;
+    }
+
     public function destroy(int $id): RedirectResponse
     {
         $menuItem = $this->menuItemRepo->findOrFail($id);
-        $this->authorize('delete', $menuItem);
+        $this->authorize('manage-menu');
         $this->menuItemRepo->delete($id);
 
         return $this->redirectRoute('restaurant.menu-items.index', 'Menu item deleted successfully');
@@ -108,7 +127,7 @@ class MenuItemController extends Controller
     public function toggleAvailability(int $id): RedirectResponse
     {
         $menuItem = $this->menuItemRepo->findOrFail($id);
-        $this->authorize('update', $menuItem);
+        $this->authorize('manage-menu');
         $menuItem->update(['is_available' => !$menuItem->is_available]);
 
         return $this->redirectBack('Availability toggled');

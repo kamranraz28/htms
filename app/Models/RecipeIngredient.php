@@ -18,9 +18,10 @@ class RecipeIngredient extends Model
         'recipe_id',
         'inventory_item_id',
         'quantity',
-        'unit_of_measure',
+        'unit',
         'wastage_percentage',
-        'cost',
+        'unit_cost',
+        'total_cost',
     ];
 
     protected function casts(): array
@@ -28,7 +29,8 @@ class RecipeIngredient extends Model
         return [
             'quantity' => 'decimal:2',
             'wastage_percentage' => 'decimal:2',
-            'cost' => 'decimal:2',
+            'unit_cost' => 'decimal:2',
+            'total_cost' => 'decimal:2',
             'deleted_at' => 'datetime',
         ];
     }

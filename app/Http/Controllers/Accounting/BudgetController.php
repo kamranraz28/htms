@@ -22,7 +22,7 @@ class BudgetController extends Controller
         $this->authorize('viewAny', Budget::class);
 
         return $this->renderInertia('Accounting/Budgets/Index', [
-            'budgets' => Budget::with('property', 'costCenter', 'account')
+            'budgets' => Budget::with('property', 'account')
                 ->orderBy('fiscal_year', 'desc')
                 ->paginate($this->getPerPage()),
             'filters' => $this->getFilterParams(),
@@ -45,12 +45,11 @@ class BudgetController extends Controller
         $validated = $request->validate([
             'property_id' => 'required|exists:properties,id',
             'branch_id' => 'nullable|exists:branches,id',
-            'cost_center_id' => 'nullable|exists:cost_centers,id',
             'account_id' => 'nullable|exists:chart_of_accounts,id',
             'fiscal_year' => 'required|integer|min:2020',
             'budget_type' => 'required|in:operational,capital,revenue,project',
             'amount' => 'required|numeric|min:0',
-            'description' => 'nullable|string',
+            'notes' => 'nullable|string',
             'status' => 'required|in:draft,approved,rejected,closed',
         ]);
 
@@ -76,11 +75,10 @@ class BudgetController extends Controller
         $budget = Budget::findOrFail($id);
         $this->authorize('update', $budget);
         $validated = $request->validate([
-            'cost_center_id' => 'nullable|exists:cost_centers,id',
             'account_id' => 'nullable|exists:chart_of_accounts,id',
             'budget_type' => 'required|in:operational,capital,revenue,project',
             'amount' => 'required|numeric|min:0',
-            'description' => 'nullable|string',
+            'notes' => 'nullable|string',
             'status' => 'required|in:draft,approved,rejected,closed',
         ]);
 

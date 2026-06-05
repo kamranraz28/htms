@@ -7,24 +7,27 @@ import { formatDate } from '@/Lib/utils';
 
 export default function EmployeesTable({ employees = [], onDelete }) {
     const columns = [
-        { header: 'Employee', accessor: 'name', sortable: true, cell: (row) => (
+        { header: 'Employee', accessor: 'first_name', sortable: true, cell: (row) => {
+            const fullName = [row.first_name, row.last_name].filter(Boolean).join(' ');
+            return (
             <div className="flex items-center gap-2">
-                <Avatar name={row.name} size="sm" />
+                <Avatar name={fullName} size="sm" />
                 <div>
                     <Link href={`/hr/employees/${row.id}`} className="text-amber-600 hover:text-amber-700 dark:text-amber-400 font-medium text-sm">
-                        {row.name}
+                        {fullName}
                     </Link>
                     <p className="text-[10px] text-gray-500">{row.employee_code || `#${row.id}`}</p>
                 </div>
             </div>
-        )},
-        { header: 'Department', accessor: 'department', cell: (row) => row.department?.name || row.department_name || '-' },
-        { header: 'Position', accessor: 'position' },
+            );
+        }},
+        { header: 'Department', accessor: 'department', cell: (row) => row.department?.name || '-' },
+        { header: 'Designation', accessor: 'designation', cell: (row) => row.designation?.name || '-' },
         { header: 'Email', accessor: 'email' },
         { header: 'Phone', accessor: 'phone' },
-        { header: 'Status', accessor: 'status', cell: (row) => (
-            <Badge variant={row.status === 'active' ? 'success' : row.status === 'terminated' ? 'destructive' : 'secondary'}>
-                {row.status}
+        { header: 'Status', accessor: 'employment_status', cell: (row) => (
+            <Badge variant={row.employment_status === 'active' ? 'success' : row.employment_status === 'terminated' ? 'destructive' : 'secondary'}>
+                {row.employment_status}
             </Badge>
         )},
         { header: 'Joining', accessor: 'joining_date', cell: (row) => row.joining_date ? formatDate(row.joining_date, 'short') : '-' },

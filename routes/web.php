@@ -15,10 +15,10 @@ Route::get('/dashboard', function () {
         'reservation-officer' => 'pms.reservations.index',
         'housekeeping-manager' => 'housekeeping.dashboard',
         'housekeeping-staff' => 'housekeeping.dashboard',
-        'restaurant-manager' => 'restaurant.kots.index',
+        'restaurant-manager' => 'restaurant.dashboard',
         'cashier' => 'restaurant.pos-orders.index',
-        'accountant' => 'accounting.chart-of-accounts.index',
-        'hr-manager' => 'hr.employees.index',
+        'accountant' => 'accounting.dashboard',
+        'hr-manager' => 'hr.dashboard',
         'store-manager' => 'inventory.items.index',
         'travel-desk-officer' => 'transport.bookings.index',
         'crm-manager' => 'crm.loyalty-tiers.index',
@@ -83,6 +83,7 @@ use App\Http\Controllers\HR\PayrollController;
 use App\Http\Controllers\HR\ShiftAssignmentController;
 use App\Http\Controllers\HR\ShiftController;
 use App\Http\Controllers\Accounting\AccountReportController;
+use App\Http\Controllers\Accounting\AccountingDashboardController;
 use App\Http\Controllers\Accounting\BudgetController;
 use App\Http\Controllers\Accounting\ChartOfAccountController;
 use App\Http\Controllers\Accounting\CostCenterController;
@@ -180,6 +181,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Restaurant Routes
     Route::prefix('restaurant')->name('restaurant.')->group(function () {
+        Route::get('dashboard', [App\Http\Controllers\Restaurant\RestaurantDashboardController::class, 'index'])->name('dashboard');
         Route::resource('outlets', OutletController::class);
         Route::resource('outlets.tables', TableController::class)->shallow();
         Route::resource('menu-categories', MenuCategoryController::class);
@@ -188,10 +190,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('kots/{kot}/status', [KOTController::class, 'updateStatus'])->name('kots.status');
         Route::resource('pos-orders', PosOrderController::class);
         Route::post('pos-orders/{posOrder}/payment', [PosOrderController::class, 'processPayment'])->name('pos-orders.payment');
+        Route::post('pos-orders/{posOrder}/mark-paid', [PosOrderController::class, 'markPaid'])->name('pos-orders.mark-paid');
+        Route::get('pos-orders/{posOrder}/voucher', [PosOrderController::class, 'voucher'])->name('pos-orders.voucher');
         Route::post('pos-orders/{posOrder}/split-bill', [PosOrderController::class, 'splitBill'])->name('pos-orders.split-bill');
-        Route::post('pos-orders/{posOrder}/room-charge', [PosOrderController::class, 'postToRoom'])->name('pos-orders.room-charge');
+        Route::post('pos-orders/{posOrder}/room-charge', [PosOrderController::class, 'roomCharge'])->name('pos-orders.room-charge');
         Route::resource('table-reservations', TableReservationController::class);
         Route::resource('recipes', RecipeController::class);
+        Route::get('payments', [App\Http\Controllers\Restaurant\PosPaymentController::class, 'index'])->name('payments.index');
     });
 
     // Housekeeping Routes
@@ -214,33 +219,46 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // HR Routes
     Route::prefix('hr')->name('hr.')->group(function () {
+        Route::get('dashboard', [\App\Http\Controllers\HR\HRDashboardController::class, 'index'])->name('dashboard');
         Route::resource('departments', DepartmentController::class);
         Route::resource('designations', DesignationController::class);
         Route::resource('employees', EmployeeController::class);
-        Route::get('employees/{employee}/documents', [EmployeeController::class, 'documents'])->name('employees.documents');
-        Route::resource('attendance', AttendanceController::class);
-        Route::get('attendance/report', [AttendanceController::class, 'report'])->name('attendance.report');
-        Route::resource('leave-requests', LeaveController::class);
-        Route::post('leave-requests/{leaveRequest}/approve', [LeaveController::class, 'approve'])->name('leave-requests.approve');
-        Route::post('leave-requests/{leaveRequest}/reject', [LeaveController::class, 'reject'])->name('leave-requests.reject');
+        Route::post('employees/{employee}/upload-document', [EmployeeController::class, 'uploadDocument'])->name('employees.upload-document');
+        Route::resource('attendances', AttendanceController::class);
+        Route::get('attendances/report', [AttendanceController::class, 'report'])->name('attendances.report');
+        Route::post('attendances/mark-bulk', [AttendanceController::class, 'markBulk'])->name('attendances.mark-bulk');
+        Route::resource('leaves', LeaveController::class);
+        Route::post('leaves/{leave}/approve', [LeaveController::class, 'approve'])->name('leaves.approve');
+        Route::post('leaves/{leave}/reject', [LeaveController::class, 'reject'])->name('leaves.reject');
         Route::resource('shifts', ShiftController::class);
+        Route::post('shifts/assign', [ShiftController::class, 'assign'])->name('shifts.assign');
+        Route::get('shifts/assignments', [ShiftController::class, 'assignments'])->name('shifts.assignments');
         Route::resource('shift-assignments', ShiftAssignmentController::class);
-        Route::resource('payroll', PayrollController::class);
-        Route::get('payroll/{payroll}/payslip', [PayrollController::class, 'payslip'])->name('payroll.payslip');
-        Route::post('payroll/generate', [PayrollController::class, 'generate'])->name('payroll.generate');
+        Route::resource('payrolls', PayrollController::class);
+        Route::get('payrolls/{payroll}/payslip', [PayrollController::class, 'viewPayslip'])->name('payrolls.payslip');
+        Route::post('payrolls/generate', [PayrollController::class, 'generate'])->name('payrolls.generate');
+        Route::post('payrolls/process-bulk', [PayrollController::class, 'processBulk'])->name('payrolls.process-bulk');
         Route::resource('loans', LoanController::class);
+        Route::post('loans/{loan}/approve', [LoanController::class, 'approve'])->name('loans.approve');
+        Route::post('loans/{loan}/reject', [LoanController::class, 'reject'])->name('loans.reject');
+        Route::post('loans/{loan}/disburse', [LoanController::class, 'disburse'])->name('loans.disburse');
     });
 
     // Accounting Routes
     Route::prefix('accounting')->name('accounting.')->group(function () {
+        Route::get('dashboard', [AccountingDashboardController::class, 'index'])->name('dashboard');
         Route::resource('chart-of-accounts', ChartOfAccountController::class);
         Route::resource('journal-entries', JournalEntryController::class);
         Route::post('journal-entries/{journalEntry}/post', [JournalEntryController::class, 'post'])->name('journal-entries.post');
+        Route::post('journal-entries/{journalEntry}/void', [JournalEntryController::class, 'void'])->name('journal-entries.void');
         Route::resource('invoices', InvoiceController::class);
         Route::post('invoices/{invoice}/send', [InvoiceController::class, 'send'])->name('invoices.send');
+        Route::get('invoices/{invoice}/send', [InvoiceController::class, 'confirmSend'])->name('invoices.confirm-send');
         Route::resource('transactions', TransactionController::class);
         Route::resource('fixed-assets', FixedAssetController::class);
+        Route::get('fixed-assets/{fixedAsset}/calculate-depreciation', [FixedAssetController::class, 'calculateDepreciation'])->name('fixed-assets.calculate-depreciation');
         Route::resource('budgets', BudgetController::class);
+        Route::post('budgets/{budget}/approve', [BudgetController::class, 'approve'])->name('budgets.approve');
         Route::resource('cost-centers', CostCenterController::class);
 
         // Reports

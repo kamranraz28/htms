@@ -22,12 +22,14 @@ class Recipe extends Model
         'description',
         'preparation_time',
         'cooking_time',
-        'serving_size',
-        'yield_quantity',
+        'yield_qty',
         'yield_unit',
+        'total_cost',
+        'cost_per_unit',
+        'selling_price',
+        'food_cost_percentage',
         'instructions',
-        'cost_per_serving',
-        'status',
+        'created_by',
     ];
 
     protected function casts(): array
@@ -35,10 +37,11 @@ class Recipe extends Model
         return [
             'preparation_time' => 'integer',
             'cooking_time' => 'integer',
-            'serving_size' => 'integer',
-            'yield_quantity' => 'decimal:2',
-            'instructions' => 'json',
-            'cost_per_serving' => 'decimal:2',
+            'yield_qty' => 'decimal:2',
+            'total_cost' => 'decimal:2',
+            'cost_per_unit' => 'decimal:2',
+            'selling_price' => 'decimal:2',
+            'food_cost_percentage' => 'decimal:2',
             'deleted_at' => 'datetime',
         ];
     }

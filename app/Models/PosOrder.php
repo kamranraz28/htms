@@ -23,18 +23,20 @@ class PosOrder extends Model
         'guest_id',
         'reservation_id',
         'order_number',
+        'customer_name',
         'order_type',
         'subtotal',
         'tax_amount',
         'discount_amount',
         'service_charge',
-        'total_amount',
+        'grand_total',
         'paid_amount',
-        'balance_amount',
+        'change_amount',
         'payment_status',
-        'order_status',
         'notes',
     ];
+
+    protected $appends = ['status'];
 
     protected function casts(): array
     {
@@ -43,11 +45,26 @@ class PosOrder extends Model
             'tax_amount' => 'decimal:2',
             'discount_amount' => 'decimal:2',
             'service_charge' => 'decimal:2',
-            'total_amount' => 'decimal:2',
+            'grand_total' => 'decimal:2',
             'paid_amount' => 'decimal:2',
-            'balance_amount' => 'decimal:2',
+            'change_amount' => 'decimal:2',
             'deleted_at' => 'datetime',
         ];
+    }
+
+    public function getStatusAttribute(): string
+    {
+        return $this->payment_status ?? 'pending';
+    }
+
+    public function getTotalAmountAttribute()
+    {
+        return $this->grand_total;
+    }
+
+    public function setTotalAmountAttribute($value)
+    {
+        $this->grand_total = $value;
     }
 
     public function outlet(): BelongsTo

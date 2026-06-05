@@ -21,12 +21,15 @@ class Department extends Model
         'code',
         'name',
         'description',
-        'status',
+        'head_of_department',
+        'parent_id',
+        'is_active',
     ];
 
     protected function casts(): array
     {
         return [
+            'is_active' => 'boolean',
             'deleted_at' => 'datetime',
         ];
     }

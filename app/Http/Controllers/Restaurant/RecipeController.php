@@ -15,10 +15,11 @@ class RecipeController extends Controller
 
     public function index(): Response
     {
-        $this->authorize('viewAny', Recipe::class);
+        $this->authorize('manage-recipes');
 
         return $this->renderInertia('Restaurant/Recipes/Index', [
             'recipes' => Recipe::with('menuItem', 'ingredients.inventoryItem')
+                ->orderBy('created_at', 'desc')
                 ->paginate($this->getPerPage()),
             'filters' => $this->getFilterParams(),
         ]);
@@ -26,7 +27,7 @@ class RecipeController extends Controller
 
     public function create(): Response
     {
-        $this->authorize('create', Recipe::class);
+        $this->authorize('manage-recipes');
 
         return $this->renderInertia('Restaurant/Recipes/Create', [
             'menuItems' => $this->menuItemRepo->all(),
@@ -35,17 +36,17 @@ class RecipeController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $this->authorize('create', Recipe::class);
+        $this->authorize('manage-recipes');
         $validated = $request->validate([
             'menu_item_id' => 'required|exists:menu_items,id',
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'yield_quantity' => 'required|integer|min:1',
+            'yield_qty' => 'required|integer|min:1',
             'yield_unit' => 'required|string|max:50',
             'preparation_time' => 'nullable|integer|min:1',
             'cooking_time' => 'nullable|integer|min:1',
             'instructions' => 'nullable|string',
-            'cost' => 'required|numeric|min:0',
+            'total_cost' => 'required|numeric|min:0',
             'ingredients' => 'required|array|min:1',
             'ingredients.*.inventory_item_id' => 'required|exists:inventory_items,id',
             'ingredients.*.quantity' => 'required|numeric|min:0',
@@ -56,12 +57,12 @@ class RecipeController extends Controller
             'menu_item_id' => $validated['menu_item_id'],
             'name' => $validated['name'],
             'description' => $validated['description'] ?? null,
-            'yield_quantity' => $validated['yield_quantity'],
+            'yield_qty' => $validated['yield_qty'],
             'yield_unit' => $validated['yield_unit'],
             'preparation_time' => $validated['preparation_time'] ?? null,
             'cooking_time' => $validated['cooking_time'] ?? null,
             'instructions' => $validated['instructions'] ?? null,
-            'cost' => $validated['cost'],
+            'total_cost' => $validated['total_cost'],
         ]);
 
         foreach ($validated['ingredients'] as $ingredient) {
@@ -74,18 +75,18 @@ class RecipeController extends Controller
     public function show(int $id): Response
     {
         $recipe = Recipe::with('menuItem', 'ingredients.inventoryItem')->findOrFail($id);
-        $this->authorize('view', $recipe);
+        $this->authorize('manage-recipes');
 
         return $this->renderInertia('Restaurant/Recipes/Show', [
             'recipe' => $recipe,
-            'costPerUnit' => $recipe->yield_quantity > 0 ? $recipe->cost / $recipe->yield_quantity : 0,
+            'costPerUnit' => $recipe->yield_qty > 0 ? $recipe->total_cost / $recipe->yield_qty : 0,
         ]);
     }
 
     public function edit(int $id): Response
     {
         $recipe = Recipe::with('ingredients')->findOrFail($id);
-        $this->authorize('update', $recipe);
+        $this->authorize('manage-recipes');
 
         return $this->renderInertia('Restaurant/Recipes/Edit', [
             'recipe' => $recipe,
@@ -96,17 +97,17 @@ class RecipeController extends Controller
     public function update(Request $request, int $id): RedirectResponse
     {
         $recipe = Recipe::findOrFail($id);
-        $this->authorize('update', $recipe);
+        $this->authorize('manage-recipes');
         $validated = $request->validate([
             'menu_item_id' => 'required|exists:menu_items,id',
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'yield_quantity' => 'required|integer|min:1',
+            'yield_qty' => 'required|integer|min:1',
             'yield_unit' => 'required|string|max:50',
             'preparation_time' => 'nullable|integer|min:1',
             'cooking_time' => 'nullable|integer|min:1',
             'instructions' => 'nullable|string',
-            'cost' => 'required|numeric|min:0',
+            'total_cost' => 'required|numeric|min:0',
         ]);
 
         $recipe->update($validated);
@@ -117,7 +118,7 @@ class RecipeController extends Controller
     public function destroy(int $id): RedirectResponse
     {
         $recipe = Recipe::findOrFail($id);
-        $this->authorize('delete', $recipe);
+        $this->authorize('manage-recipes');
         $recipe->delete();
 
         return $this->redirectRoute('restaurant.recipes.index', 'Recipe deleted successfully');

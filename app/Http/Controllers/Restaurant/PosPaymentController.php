@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Restaurant;
 
 use App\Http\Controllers\Controller;
-use App\Models\PosOrder;
 use App\Models\PosPayment;
 use App\Services\RestaurantService;
 use Illuminate\Http\RedirectResponse;
@@ -16,9 +15,9 @@ class PosPaymentController extends Controller
 
     public function index(Request $request): Response
     {
-        $this->authorize('viewAny', PosPayment::class);
+        $this->authorize('process-pos-orders');
 
-        $query = PosPayment::with('posOrder.outlet', 'paymentMethod');
+        $query = PosPayment::with('posOrder.outlet');
         if ($request->filled('outlet_id')) {
             $query->whereHas('posOrder', fn($q) => $q->where('outlet_id', $request->outlet_id));
         }
@@ -31,11 +30,11 @@ class PosPaymentController extends Controller
 
     public function process(Request $request, int $orderId): RedirectResponse
     {
-        $this->authorize('create', PosPayment::class);
+        $this->authorize('process-pos-orders');
         $validated = $request->validate([
-            'payment_method_id' => 'required|exists:payment_methods,id',
+            'payment_method' => 'required|string|max:30',
             'amount' => 'required|numeric|min:0',
-            'reference' => 'nullable|string|max:255',
+            'payment_reference' => 'nullable|string|max:255',
             'notes' => 'nullable|string',
         ]);
 
@@ -47,8 +46,8 @@ class PosPaymentController extends Controller
     public function void(int $id): RedirectResponse
     {
         $payment = PosPayment::findOrFail($id);
-        $this->authorize('update', $payment);
-        $payment->update(['status' => 'voided']);
+        $this->authorize('process-pos-orders');
+        $payment->delete();
 
         return $this->redirectBack('Payment voided');
     }

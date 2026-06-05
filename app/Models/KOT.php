@@ -7,13 +7,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Traits\AuditableTrait;
 
 class KOT extends Model
 {
     /** @use HasFactory<KOTFactory> */
-    use HasFactory, SoftDeletes, AuditableTrait;
+    use HasFactory, AuditableTrait;
+
+    protected $table = 'kot';
 
     protected $fillable = [
         'outlet_id',
@@ -37,7 +38,6 @@ class KOT extends Model
             'ordered_at' => 'datetime',
             'prepared_at' => 'datetime',
             'served_at' => 'datetime',
-            'deleted_at' => 'datetime',
         ];
     }
 
@@ -56,8 +56,28 @@ class KOT extends Model
         return $this->belongsTo(Reservation::class);
     }
 
+    public function posOrder(): BelongsTo
+    {
+        return $this->belongsTo(PosOrder::class);
+    }
+
     public function kotItems(): HasMany
     {
         return $this->hasMany(KOTItem::class);
+    }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(KOTItem::class);
+    }
+
+    public function getOrderNumberAttribute()
+    {
+        return $this->kot_number;
+    }
+
+    public function setOrderNumberAttribute($value)
+    {
+        $this->kot_number = $value;
     }
 }

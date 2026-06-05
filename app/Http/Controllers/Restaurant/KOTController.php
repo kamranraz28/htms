@@ -20,19 +20,19 @@ class KOTController extends Controller
 
     public function index(): Response
     {
-        $this->authorize('viewAny', KOT::class);
+        $this->authorize('manage-kot');
 
-        return $this->renderInertia('Restaurant/KOTs/Index', [
-            'kots' => KOT::with('outlet', 'posOrder', 'items.menuItem')
+        return $this->renderInertia('Restaurant/KOT/Index', [
+            'orders' => KOT::with('outlet', 'table', 'items.menuItem')
                 ->orderBy('created_at', 'desc')
-                ->paginate($this->getPerPage()),
+                ->get(),
             'filters' => $this->getFilterParams(),
         ]);
     }
 
     public function create(): Response
     {
-        $this->authorize('create', KOT::class);
+        $this->authorize('manage-kot');
 
         return $this->renderInertia('Restaurant/KOTs/Create', [
             'outlets' => $this->outletRepo->all(),
@@ -41,7 +41,7 @@ class KOTController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $this->authorize('create', KOT::class);
+        $this->authorize('manage-kot');
         $validated = $request->validate([
             'pos_order_id' => 'required|exists:pos_orders,id',
             'outlet_id' => 'required|exists:outlets,id',
@@ -74,7 +74,7 @@ class KOTController extends Controller
     public function show(int $id): Response
     {
         $kot = KOT::with('outlet', 'posOrder', 'items.menuItem')->findOrFail($id);
-        $this->authorize('view', $kot);
+        $this->authorize('manage-kot');
 
         return $this->renderInertia('Restaurant/KOTs/Show', ['kot' => $kot]);
     }
@@ -82,7 +82,7 @@ class KOTController extends Controller
     public function updateStatus(Request $request, int $id): RedirectResponse
     {
         $kot = KOT::findOrFail($id);
-        $this->authorize('update', $kot);
+        $this->authorize('manage-kot');
         $validated = $request->validate([
             'status' => 'required|in:pending,preparing,ready,served,cancelled',
         ]);
@@ -95,7 +95,7 @@ class KOTController extends Controller
     public function updateItemStatus(Request $request, int $kotId, int $itemId): RedirectResponse
     {
         $kot = KOT::findOrFail($kotId);
-        $this->authorize('update', $kot);
+        $this->authorize('manage-kot');
         $validated = $request->validate([
             'status' => 'required|in:pending,preparing,ready,served,cancelled',
         ]);

@@ -2,46 +2,32 @@
 
 namespace App\Policies;
 
-use App\Models\Invoice;
 use App\Models\User;
-use Illuminate\Auth\Access\HandlesAuthorization;
 
 class InvoicePolicy
 {
-    use HandlesAuthorization;
-
     public function viewAny(User $user): bool
     {
-        return $user->can('invoices.view');
+        return $user->hasAnyRole(['super-admin', 'property-admin', 'accountant']);
     }
 
-    public function view(User $user, Invoice $invoice): bool
+    public function view(User $user): bool
     {
-        return $user->can('invoices.view');
+        return $user->hasAnyRole(['super-admin', 'property-admin', 'accountant']);
     }
 
     public function create(User $user): bool
     {
-        return $user->can('invoices.create');
+        return $user->hasAnyRole(['super-admin', 'property-admin', 'accountant']);
     }
 
-    public function update(User $user, Invoice $invoice): bool
+    public function update(User $user): bool
     {
-        return $user->can('invoices.update');
+        return $user->hasAnyRole(['super-admin', 'property-admin', 'accountant']);
     }
 
-    public function delete(User $user, Invoice $invoice): bool
+    public function delete(User $user): bool
     {
-        return $user->can('invoices.delete');
-    }
-
-    public function restore(User $user, Invoice $invoice): bool
-    {
-        return $user->can('invoices.restore');
-    }
-
-    public function forceDelete(User $user, Invoice $invoice): bool
-    {
-        return $user->can('invoices.force-delete');
+        return $user->hasAnyRole(['super-admin', 'property-admin', 'accountant']);
     }
 }

@@ -17,15 +17,18 @@ class Designation extends Model
 
     protected $fillable = [
         'department_id',
-        'code',
-        'title',
+        'name',
         'description',
-        'status',
+        'grade',
+        'sort_order',
+        'is_active',
     ];
 
     protected function casts(): array
     {
         return [
+            'sort_order' => 'integer',
+            'is_active' => 'boolean',
             'deleted_at' => 'datetime',
         ];
     }

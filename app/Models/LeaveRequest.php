@@ -6,13 +6,12 @@ use Database\Factories\LeaveRequestFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Traits\AuditableTrait;
 
 class LeaveRequest extends Model
 {
     /** @use HasFactory<LeaveRequestFactory> */
-    use HasFactory, SoftDeletes, AuditableTrait;
+    use HasFactory, AuditableTrait;
 
     protected $fillable = [
         'employee_id',
@@ -22,11 +21,10 @@ class LeaveRequest extends Model
         'end_date',
         'total_days',
         'reason',
-        'contact_during_leave',
-        'handover_notes',
+        'status',
         'approved_by',
         'approved_at',
-        'status',
+        'rejection_reason',
     ];
 
     protected function casts(): array
@@ -36,7 +34,6 @@ class LeaveRequest extends Model
             'end_date' => 'date',
             'total_days' => 'integer',
             'approved_at' => 'datetime',
-            'deleted_at' => 'datetime',
         ];
     }
 

@@ -18,31 +18,24 @@ class Outlet extends Model
     protected $fillable = [
         'property_id',
         'branch_id',
-        'code',
         'name',
+        'code',
+        'type',
         'description',
-        'outlet_type',
-        'capacity',
-        'opening_time',
-        'closing_time',
-        'serves_breakfast',
-        'serves_lunch',
-        'serves_dinner',
+        'phone',
+        'email',
         'floor',
-        'location',
+        'capacity',
         'is_active',
         'settings',
+        'created_by',
+        'updated_by',
     ];
 
     protected function casts(): array
     {
         return [
             'capacity' => 'integer',
-            'opening_time' => 'datetime:H:i',
-            'closing_time' => 'datetime:H:i',
-            'serves_breakfast' => 'boolean',
-            'serves_lunch' => 'boolean',
-            'serves_dinner' => 'boolean',
             'is_active' => 'boolean',
             'settings' => 'json',
             'deleted_at' => 'datetime',

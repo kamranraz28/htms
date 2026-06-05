@@ -21,7 +21,7 @@ class PayrollController extends Controller
 
     public function index(): Response
     {
-        $this->authorize('viewAny', Payroll::class);
+        $this->authorize('manage-payroll');
 
         return $this->renderInertia('HR/Payrolls/Index', [
             'payrolls' => Payroll::with('employee.department')
@@ -33,14 +33,14 @@ class PayrollController extends Controller
 
     public function create(): Response
     {
-        $this->authorize('create', Payroll::class);
+        $this->authorize('manage-payroll');
 
         return $this->renderInertia('HR/Payrolls/Create');
     }
 
     public function generate(Request $request): RedirectResponse
     {
-        $this->authorize('create', Payroll::class);
+        $this->authorize('manage-payroll');
         $validated = $request->validate([
             'month' => 'required|integer|between:1,12',
             'year' => 'required|integer|min:2020',
@@ -60,7 +60,7 @@ class PayrollController extends Controller
     public function show(int $id): Response
     {
         $payroll = $this->payrollRepo->findOrFail($id);
-        $this->authorize('view', $payroll);
+        $this->authorize('manage-payroll');
 
         return $this->renderInertia('HR/Payrolls/Show', [
             'payroll' => $payroll->load('employee.department', 'employee.designation'),
@@ -70,7 +70,7 @@ class PayrollController extends Controller
     public function process(int $id): RedirectResponse
     {
         $payroll = $this->payrollRepo->findOrFail($id);
-        $this->authorize('update', $payroll);
+        $this->authorize('manage-payroll');
 
         $result = $this->payrollService->processPayroll($id);
 
@@ -79,7 +79,7 @@ class PayrollController extends Controller
 
     public function processBulk(Request $request): RedirectResponse
     {
-        $this->authorize('update', Payroll::class);
+        $this->authorize('manage-payroll');
         $validated = $request->validate([
             'payroll_ids' => 'required|array',
             'payroll_ids.*' => 'exists:payrolls,id',
@@ -95,7 +95,7 @@ class PayrollController extends Controller
     public function viewPayslip(int $id): Response
     {
         $payroll = $this->payrollRepo->findOrFail($id);
-        $this->authorize('view', $payroll);
+        $this->authorize('manage-payroll');
 
         return $this->renderInertia('HR/Payrolls/Payslip', [
             'payroll' => $payroll->load('employee.department', 'employee.designation'),
@@ -105,7 +105,7 @@ class PayrollController extends Controller
     public function destroy(int $id): RedirectResponse
     {
         $payroll = $this->payrollRepo->findOrFail($id);
-        $this->authorize('delete', $payroll);
+        $this->authorize('manage-payroll');
         $this->payrollRepo->delete($id);
 
         return $this->redirectRoute('hr.payrolls.index', 'Payroll deleted successfully');

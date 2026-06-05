@@ -2,26 +2,26 @@
 
 namespace App\Models;
 
+use App\Traits\AuditableTrait;
 use Database\Factories\BudgetFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Traits\AuditableTrait;
 
 class Budget extends Model
 {
     /** @use HasFactory<BudgetFactory> */
-    use HasFactory, SoftDeletes, AuditableTrait;
+    use HasFactory, AuditableTrait;
 
     protected $fillable = [
         'property_id',
         'branch_id',
-        'chart_of_account_id',
+        'account_id',
         'fiscal_year',
-        'budget_amount',
+        'amount',
         'actual_amount',
         'variance',
+        'budget_type',
         'notes',
         'status',
     ];
@@ -30,10 +30,9 @@ class Budget extends Model
     {
         return [
             'fiscal_year' => 'integer',
-            'budget_amount' => 'decimal:2',
+            'amount' => 'decimal:2',
             'actual_amount' => 'decimal:2',
             'variance' => 'decimal:2',
-            'deleted_at' => 'datetime',
         ];
     }
 
@@ -49,6 +48,11 @@ class Budget extends Model
 
     public function chartOfAccount(): BelongsTo
     {
-        return $this->belongsTo(ChartOfAccount::class);
+        return $this->belongsTo(ChartOfAccount::class, 'account_id');
+    }
+
+    public function account(): BelongsTo
+    {
+        return $this->belongsTo(ChartOfAccount::class, 'account_id');
     }
 }

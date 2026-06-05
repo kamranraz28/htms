@@ -17,6 +17,7 @@ class Guest extends Model
 
     protected $fillable = [
         'property_id',
+        'guest_id',
         'branch_id',
         'user_id',
         'guest_category_id',

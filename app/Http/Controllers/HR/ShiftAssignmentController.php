@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\HR;
 
 use App\Http\Controllers\Controller;
+use App\Models\Employee;
+use App\Models\Shift;
 use App\Models\ShiftAssignment;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,7 +26,10 @@ class ShiftAssignmentController extends Controller
     {
         $this->authorize('manage-shifts');
 
-        return $this->renderInertia('HR/ShiftAssignments/Create');
+        return $this->renderInertia('HR/ShiftAssignments/Create', [
+            'shifts' => Shift::all(),
+            'employees' => Employee::all(),
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -34,16 +39,13 @@ class ShiftAssignmentController extends Controller
         $validated = $request->validate([
             'shift_id' => 'required|exists:shifts,id',
             'employee_id' => 'required|exists:employees,id',
-            'property_id' => 'required|exists:properties,id',
-            'assignment_date' => 'required|date',
-            'start_time' => 'required',
-            'end_time' => 'required',
-            'is_overtime' => 'boolean',
-            'notes' => 'nullable|string',
-            'status' => 'nullable|string|max:50',
+            'start_date' => 'required|date',
+            'end_date' => 'nullable|date|after_or_equal:start_date',
+            'is_recurring' => 'boolean',
         ]);
 
-        ShiftAssignment::create($validated);
+        $employee = Employee::findOrFail($validated['employee_id']);
+        ShiftAssignment::create($validated + ['property_id' => $employee->property_id]);
 
         return $this->redirectRoute('hr.shift-assignments.index', 'Shift assignment created successfully');
     }
@@ -55,6 +57,8 @@ class ShiftAssignmentController extends Controller
 
         return $this->renderInertia('HR/ShiftAssignments/Edit', [
             'assignment' => $assignment->load('shift', 'employee', 'property'),
+            'shifts' => Shift::all(),
+            'employees' => Employee::all(),
         ]);
     }
 
@@ -66,16 +70,13 @@ class ShiftAssignmentController extends Controller
         $validated = $request->validate([
             'shift_id' => 'required|exists:shifts,id',
             'employee_id' => 'required|exists:employees,id',
-            'property_id' => 'required|exists:properties,id',
-            'assignment_date' => 'required|date',
-            'start_time' => 'required',
-            'end_time' => 'required',
-            'is_overtime' => 'boolean',
-            'notes' => 'nullable|string',
-            'status' => 'nullable|string|max:50',
+            'start_date' => 'required|date',
+            'end_date' => 'nullable|date|after_or_equal:start_date',
+            'is_recurring' => 'boolean',
         ]);
 
-        $assignment->update($validated);
+        $employee = Employee::findOrFail($validated['employee_id']);
+        $assignment->update($validated + ['property_id' => $employee->property_id]);
 
         return $this->redirectRoute('hr.shift-assignments.index', 'Shift assignment updated successfully');
     }

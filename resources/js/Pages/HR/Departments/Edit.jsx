@@ -1,10 +1,5 @@
-import { Head } from '@inertiajs/react';
+import Form from './Form';
 
-export default function EditPage() {
-  return (
-    <>
-      <Head title='HR Departments Edit' />
-      <div className='p-6'><h1 className='text-2xl font-semibold'>HR Departments Edit</h1></div>
-    </>
-  );
+export default function Edit(props) {
+    return <Form {...props} />;
 }

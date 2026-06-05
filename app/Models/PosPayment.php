@@ -6,23 +6,23 @@ use Database\Factories\PosPaymentFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Traits\AuditableTrait;
 
 class PosPayment extends Model
 {
     /** @use HasFactory<PosPaymentFactory> */
-    use HasFactory, SoftDeletes, AuditableTrait;
+    use HasFactory, AuditableTrait;
 
     protected $fillable = [
         'pos_order_id',
         'payment_method',
+        'payment_reference',
         'amount',
-        'reference_number',
         'card_last_four',
-        'card_type',
+        'transaction_id',
         'payment_date',
         'notes',
+        'created_by',
     ];
 
     protected function casts(): array
@@ -30,7 +30,6 @@ class PosPayment extends Model
         return [
             'amount' => 'decimal:2',
             'payment_date' => 'datetime',
-            'deleted_at' => 'datetime',
         ];
     }
 

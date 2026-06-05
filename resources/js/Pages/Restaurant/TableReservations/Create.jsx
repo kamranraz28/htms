@@ -1,10 +1,4 @@
-import { Head } from '@inertiajs/react';
-
-export default function CreatePage() {
-  return (
-    <>
-      <Head title='Restaurant TableReservations Create' />
-      <div className='p-6'><h1 className='text-2xl font-semibold'>Restaurant TableReservations Create</h1></div>
-    </>
-  );
+import Form from './Form';
+export default function Create({ outlets = [], tables = [] }) {
+    return <Form outlets={outlets} tables={tables} />;
 }

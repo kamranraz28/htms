@@ -21,22 +21,24 @@ class RestaurantService extends BaseService
     public function createOrder(array $data): array
     {
         return $this->tryCatch(function () use ($data) {
+            $outlet = $this->outletRepo->find($data['outlet_id']);
+
             $order = $this->orderRepo->create([
                 'outlet_id'    => $data['outlet_id'],
-                'guest_id'     => $data['guest_id'] ?? null,
-                'table_no'     => $data['table_no'] ?? null,
-                'waiter_id'    => $data['waiter_id'] ?? null,
-                'subtotal'     => $data['subtotal'],
-                'tax'          => $data['tax'] ?? 0,
-                'service_charge' => $data['service_charge'] ?? 0,
-                'total'        => $data['total'],
-                'status'       => 'pending',
+                'property_id'  => $outlet?->property_id,
+                'table_id'     => $data['table_no'] ?? $data['table_id'] ?? null,
+                'customer_name' => $data['customer_name'] ?? null,
+                'order_number' => 'ORD-' . now()->format('YmdHis') . '-' . random_int(100, 999),
                 'order_type'   => $data['order_type'] ?? 'dine_in',
+                'subtotal'     => $data['subtotal'],
+                'tax_amount'   => $data['tax'] ?? 0,
+                'service_charge' => $data['service_charge'] ?? 0,
+                'grand_total'  => $data['total'] ?? $data['subtotal'],
                 'notes'        => $data['notes'] ?? null,
             ]);
 
             foreach ($data['items'] as $item) {
-                $order->items()->create([
+                $order->posOrderItems()->create([
                     'menu_item_id' => $item['menu_item_id'],
                     'quantity'     => $item['quantity'],
                     'unit_price'   => $item['unit_price'],
@@ -45,7 +47,7 @@ class RestaurantService extends BaseService
                 ]);
             }
 
-            return $this->success($order->load('items.menuItem'), 'Order created successfully');
+            return $this->success($order->load('posOrderItems.menuItem'), 'Order created successfully');
         });
     }
 
@@ -55,10 +57,11 @@ class RestaurantService extends BaseService
             $order = $this->orderRepo->findOrFail($orderId);
 
             $order->payments()->create([
-                'amount'        => $paymentData['amount'],
-                'payment_method' => $paymentData['payment_method'],
-                'reference'     => $paymentData['reference'] ?? null,
-                'paid_at'       => now(),
+                'amount'           => $paymentData['amount'],
+                'payment_method'   => $paymentData['payment_method'],
+                'payment_reference'=> $paymentData['payment_reference'] ?? null,
+                'notes'            => $paymentData['notes'] ?? null,
+                'payment_date'     => now(),
             ]);
 
             $totalPaid = $order->payments()->sum('amount');

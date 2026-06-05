@@ -6,13 +6,12 @@ use Database\Factories\KOTItemFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Traits\AuditableTrait;
 
 class KOTItem extends Model
 {
     /** @use HasFactory<KOTItemFactory> */
-    use HasFactory, SoftDeletes, AuditableTrait;
+    use HasFactory, AuditableTrait;
 
     protected $fillable = [
         'kot_id',
@@ -30,7 +29,6 @@ class KOTItem extends Model
             'quantity' => 'integer',
             'unit_price' => 'decimal:2',
             'total_price' => 'decimal:2',
-            'deleted_at' => 'datetime',
         ];
     }
 

@@ -112,4 +112,28 @@ class InvoiceController extends Controller
 
         return $this->redirectRoute('accounting.invoices.index', 'Invoice deleted successfully');
     }
+
+    public function confirmSend(int $id): Response
+    {
+        $invoice = $this->invoiceRepo->findOrFail($id);
+        $this->authorize('update', $invoice);
+
+        return $this->renderInertia('Accounting/Invoices/Send', [
+            'invoice' => $invoice->load('property', 'guest'),
+        ]);
+    }
+
+    public function send(Request $request, int $id): RedirectResponse
+    {
+        $invoice = $this->invoiceRepo->findOrFail($id);
+        $this->authorize('update', $invoice);
+        $validated = $request->validate([
+            'email' => 'required|email',
+            'message' => 'nullable|string',
+        ]);
+
+        $invoice->update(['status' => 'sent']);
+
+        return $this->redirectRoute('accounting.invoices.index', 'Invoice sent successfully');
+    }
 }

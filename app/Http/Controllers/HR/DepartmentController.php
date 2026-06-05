@@ -21,17 +21,17 @@ class DepartmentController extends Controller
 
     public function index(): Response
     {
-        $this->authorize('viewAny', Department::class);
+        $this->authorize('manage-departments');
 
         return $this->renderInertia('HR/Departments/Index', [
-            'departments' => $this->deptRepo->paginate($this->getPerPage()),
+            'departments' => $this->deptRepo->paginate($this->getPerPage(), withCount: ['employees']),
             'filters' => $this->getFilterParams(),
         ]);
     }
 
     public function create(): Response
     {
-        $this->authorize('create', Department::class);
+        $this->authorize('manage-departments');
 
         return $this->renderInertia('HR/Departments/Create', [
             'properties' => $this->propertyRepo->getActiveProperties(),
@@ -41,14 +41,14 @@ class DepartmentController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $this->authorize('create', Department::class);
+        $this->authorize('manage-departments');
         $validated = $request->validate([
             'property_id' => 'required|exists:properties,id',
             'branch_id' => 'nullable|exists:branches,id',
             'code' => 'required|string|max:50|unique:departments,code',
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'status' => 'required|in:active,inactive',
+            'is_active' => 'boolean',
         ]);
 
         $this->deptRepo->create($validated);
@@ -59,7 +59,7 @@ class DepartmentController extends Controller
     public function edit(int $id): Response
     {
         $department = $this->deptRepo->findOrFail($id);
-        $this->authorize('update', $department);
+        $this->authorize('manage-departments');
 
         return $this->renderInertia('HR/Departments/Edit', [
             'department' => $department,
@@ -71,14 +71,14 @@ class DepartmentController extends Controller
     public function update(Request $request, int $id): RedirectResponse
     {
         $department = $this->deptRepo->findOrFail($id);
-        $this->authorize('update', $department);
+        $this->authorize('manage-departments');
         $validated = $request->validate([
             'property_id' => 'required|exists:properties,id',
             'branch_id' => 'nullable|exists:branches,id',
             'code' => 'required|string|max:50|unique:departments,code,' . $id,
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'status' => 'required|in:active,inactive',
+            'is_active' => 'boolean',
         ]);
 
         $this->deptRepo->update($id, $validated);
@@ -89,7 +89,7 @@ class DepartmentController extends Controller
     public function destroy(int $id): RedirectResponse
     {
         $department = $this->deptRepo->findOrFail($id);
-        $this->authorize('delete', $department);
+        $this->authorize('manage-departments');
         $this->deptRepo->delete($id);
 
         return $this->redirectRoute('hr.departments.index', 'Department deleted successfully');

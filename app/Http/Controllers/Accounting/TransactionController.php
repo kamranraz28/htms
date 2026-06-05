@@ -61,6 +61,16 @@ class TransactionController extends Controller
         return $this->redirectRoute('accounting.transactions.index', 'Transaction recorded successfully');
     }
 
+    public function show(int $id): Response
+    {
+        $transaction = Transaction::with('account', 'property', 'paymentMethod')->findOrFail($id);
+        $this->authorize('view', $transaction);
+
+        return $this->renderInertia('Accounting/Transactions/Show', [
+            'transaction' => $transaction,
+        ]);
+    }
+
     public function destroy(int $id): RedirectResponse
     {
         $transaction = Transaction::findOrFail($id);

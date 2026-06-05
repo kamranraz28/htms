@@ -23,21 +23,22 @@ class EmployeeController extends Controller
 
     public function index(): Response
     {
-        $this->authorize('viewAny', Employee::class);
+        $this->authorize('manage-employees');
 
         return $this->renderInertia('HR/Employees/Index', [
-            'employees' => $this->employeeRepo->paginate($this->getPerPage()),
+            'employees' => $this->employeeRepo->paginate($this->getPerPage(), ['department', 'designation', 'property', 'branch']),
             'filters' => $this->getFilterParams(),
         ]);
     }
 
     public function create(): Response
     {
-        $this->authorize('create', Employee::class);
+        $this->authorize('manage-employees');
 
         return $this->renderInertia('HR/Employees/Create', [
             'properties' => $this->propertyRepo->getActiveProperties(),
             'departments' => $this->deptRepo->all(),
+            'designations' => \App\Models\Designation::all(),
         ]);
     }
 
@@ -51,22 +52,23 @@ class EmployeeController extends Controller
     public function show(int $id): Response
     {
         $employee = $this->employeeRepo->findOrFail($id);
-        $this->authorize('view', $employee);
+        $this->authorize('manage-employees');
 
         return $this->renderInertia('HR/Employees/Show', [
-            'employee' => $employee->load('property', 'branch', 'department', 'designation', 'user', 'attendances', 'leaveRequests', 'loans', 'payrolls'),
+            'employee' => $employee->load('property', 'branch', 'department', 'designation', 'user'),
         ]);
     }
 
     public function edit(int $id): Response
     {
         $employee = $this->employeeRepo->findOrFail($id);
-        $this->authorize('update', $employee);
+        $this->authorize('manage-employees');
 
         return $this->renderInertia('HR/Employees/Edit', [
             'employee' => $employee,
             'properties' => $this->propertyRepo->getActiveProperties(),
             'departments' => $this->deptRepo->all(),
+            'designations' => \App\Models\Designation::all(),
         ]);
     }
 
@@ -80,7 +82,7 @@ class EmployeeController extends Controller
     public function destroy(int $id): RedirectResponse
     {
         $employee = $this->employeeRepo->findOrFail($id);
-        $this->authorize('delete', $employee);
+        $this->authorize('manage-employees');
         $this->employeeRepo->delete($id);
 
         return $this->redirectRoute('hr.employees.index', 'Employee deleted successfully');
@@ -89,7 +91,7 @@ class EmployeeController extends Controller
     public function uploadDocument(Request $request, int $id): RedirectResponse
     {
         $employee = $this->employeeRepo->findOrFail($id);
-        $this->authorize('update', $employee);
+        $this->authorize('manage-employees');
         $validated = $request->validate([
             'document_type' => 'required|string|max:100',
             'file' => 'required|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:10240',

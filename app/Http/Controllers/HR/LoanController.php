@@ -15,7 +15,7 @@ class LoanController extends Controller
 
     public function index(): Response
     {
-        $this->authorize('viewAny', Loan::class);
+        $this->authorize('manage-loans');
 
         return $this->renderInertia('HR/Loans/Index', [
             'loans' => Loan::with('employee.department')
@@ -27,7 +27,7 @@ class LoanController extends Controller
 
     public function create(): Response
     {
-        $this->authorize('create', Loan::class);
+        $this->authorize('manage-loans');
 
         return $this->renderInertia('HR/Loans/Create', [
             'employees' => $this->employeeRepo->all(),
@@ -36,21 +36,22 @@ class LoanController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $this->authorize('create', Loan::class);
+        $this->authorize('manage-loans');
         $validated = $request->validate([
             'employee_id' => 'required|exists:employees,id',
             'loan_type' => 'required|in:personal,advance,medical,education,emergency,other',
             'amount' => 'required|numeric|min:0',
             'interest_rate' => 'nullable|numeric|min:0|max:100',
-            'repayment_period_months' => 'required|integer|min:1',
-            'monthly_installment' => 'required|numeric|min:0',
+            'total_installments' => 'required|integer|min:1',
+            'installment_amount' => 'required|numeric|min:0',
             'purpose' => 'nullable|string',
             'approval_date' => 'nullable|date',
             'disbursement_date' => 'nullable|date',
             'notes' => 'nullable|string',
         ]);
 
-        Loan::create($validated + ['status' => 'pending']);
+        $employee = \App\Models\Employee::findOrFail($validated['employee_id']);
+        Loan::create($validated + ['property_id' => $employee->property_id, 'status' => 'pending']);
 
         return $this->redirectRoute('hr.loans.index', 'Loan application submitted');
     }
@@ -58,7 +59,7 @@ class LoanController extends Controller
     public function show(int $id): Response
     {
         $loan = Loan::with('employee.department')->findOrFail($id);
-        $this->authorize('view', $loan);
+        $this->authorize('manage-loans');
 
         return $this->renderInertia('HR/Loans/Show', ['loan' => $loan]);
     }
@@ -66,7 +67,7 @@ class LoanController extends Controller
     public function approve(int $id): RedirectResponse
     {
         $loan = Loan::findOrFail($id);
-        $this->authorize('update', $loan);
+        $this->authorize('manage-loans');
         $loan->update(['status' => 'approved', 'approval_date' => now(), 'approved_by' => auth()->id()]);
 
         return $this->redirectBack('Loan approved');
@@ -75,7 +76,7 @@ class LoanController extends Controller
     public function reject(Request $request, int $id): RedirectResponse
     {
         $loan = Loan::findOrFail($id);
-        $this->authorize('update', $loan);
+        $this->authorize('manage-loans');
         $validated = $request->validate(['rejection_reason' => 'required|string']);
 
         $loan->update(['status' => 'rejected', 'rejection_reason' => $validated['rejection_reason']]);
@@ -86,7 +87,7 @@ class LoanController extends Controller
     public function disburse(int $id): RedirectResponse
     {
         $loan = Loan::findOrFail($id);
-        $this->authorize('update', $loan);
+        $this->authorize('manage-loans');
         $loan->update(['status' => 'disbursed', 'disbursement_date' => now()]);
 
         return $this->redirectBack('Loan disbursed');
@@ -95,7 +96,7 @@ class LoanController extends Controller
     public function destroy(int $id): RedirectResponse
     {
         $loan = Loan::findOrFail($id);
-        $this->authorize('delete', $loan);
+        $this->authorize('manage-loans');
         $loan->delete();
 
         return $this->redirectRoute('hr.loans.index', 'Loan deleted successfully');

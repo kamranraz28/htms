@@ -19,7 +19,7 @@ class LeaveController extends Controller
 
     public function index(): Response
     {
-        $this->authorize('viewAny', LeaveRequest::class);
+        $this->authorize('manage-leave');
 
         return $this->renderInertia('HR/Leaves/Index', [
             'leaves' => LeaveRequest::with('employee.department', 'leaveType', 'approvedBy')
@@ -31,7 +31,7 @@ class LeaveController extends Controller
 
     public function create(): Response
     {
-        $this->authorize('create', LeaveRequest::class);
+        $this->authorize('manage-leave');
 
         return $this->renderInertia('HR/Leaves/Create', [
             'employees' => $this->employeeRepo->all(),
@@ -40,7 +40,7 @@ class LeaveController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $this->authorize('create', LeaveRequest::class);
+        $this->authorize('manage-leave');
         $validated = $request->validate([
             'employee_id' => 'required|exists:employees,id',
             'leave_type_id' => 'required|exists:leave_types,id',
@@ -50,7 +50,8 @@ class LeaveController extends Controller
             'is_half_day' => 'boolean',
         ]);
 
-        LeaveRequest::create($validated + ['status' => 'pending']);
+        $employee = \App\Models\Employee::findOrFail($validated['employee_id']);
+        LeaveRequest::create($validated + ['property_id' => $employee->property_id, 'status' => 'pending']);
 
         return $this->redirectRoute('hr.leaves.index', 'Leave request submitted');
     }
@@ -58,7 +59,7 @@ class LeaveController extends Controller
     public function approve(int $id): RedirectResponse
     {
         $leave = LeaveRequest::findOrFail($id);
-        $this->authorize('approve', $leave);
+        $this->authorize('manage-leave');
         $leave->update(['status' => 'approved', 'approved_by' => auth()->id(), 'approved_at' => now()]);
 
         return $this->redirectBack('Leave approved');
@@ -67,7 +68,7 @@ class LeaveController extends Controller
     public function reject(Request $request, int $id): RedirectResponse
     {
         $leave = LeaveRequest::findOrFail($id);
-        $this->authorize('approve', $leave);
+        $this->authorize('manage-leave');
         $validated = $request->validate(['rejection_reason' => 'required|string']);
 
         $leave->update(['status' => 'rejected', 'rejection_reason' => $validated['rejection_reason'], 'approved_by' => auth()->id()]);
@@ -78,7 +79,7 @@ class LeaveController extends Controller
     public function destroy(int $id): RedirectResponse
     {
         $leave = LeaveRequest::findOrFail($id);
-        $this->authorize('delete', $leave);
+        $this->authorize('manage-leave');
         $leave->delete();
 
         return $this->redirectRoute('hr.leaves.index', 'Leave request deleted');

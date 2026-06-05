@@ -19,7 +19,7 @@ class AttendanceController extends Controller
 
     public function index(): Response
     {
-        $this->authorize('viewAny', Attendance::class);
+        $this->authorize('manage-attendance');
 
         return $this->renderInertia('HR/Attendances/Index', [
             'attendances' => $this->attendanceRepo->paginate($this->getPerPage()),
@@ -29,7 +29,7 @@ class AttendanceController extends Controller
 
     public function create(): Response
     {
-        $this->authorize('create', Attendance::class);
+        $this->authorize('manage-attendance');
 
         return $this->renderInertia('HR/Attendances/Create', [
             'employees' => $this->employeeRepo->all(),
@@ -38,19 +38,22 @@ class AttendanceController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $this->authorize('create', Attendance::class);
+        $this->authorize('manage-attendance');
         $validated = $request->validate([
             'employee_id' => 'required|exists:employees,id',
-            'attendance_date' => 'required|date',
-            'clock_in' => 'required|date_format:H:i',
-            'clock_out' => 'nullable|date_format:H:i|after:clock_in',
+            'date' => 'required|date',
+            'check_in' => 'required|date_format:H:i',
+            'check_out' => 'nullable|date_format:H:i|after:check_in',
             'status' => 'required|in:present,absent,late,half_day,holiday,leave',
             'notes' => 'nullable|string',
         ]);
 
+        $employee = \App\Models\Employee::findOrFail($validated['employee_id']);
+        $data = $validated + ['property_id' => $employee->property_id];
+
         Attendance::updateOrCreate(
-            ['employee_id' => $validated['employee_id'], 'attendance_date' => $validated['attendance_date']],
-            $validated
+            ['employee_id' => $data['employee_id'], 'date' => $data['date']],
+            $data
         );
 
         return $this->redirectRoute('hr.attendances.index', 'Attendance marked successfully');
@@ -58,22 +61,26 @@ class AttendanceController extends Controller
 
     public function markBulk(Request $request): RedirectResponse
     {
-        $this->authorize('create', Attendance::class);
+        $this->authorize('manage-attendance');
         $validated = $request->validate([
             'employee_ids' => 'required|array',
             'employee_ids.*' => 'exists:employees,id',
-            'attendance_date' => 'required|date',
-            'clock_in' => 'required|date_format:H:i',
-            'clock_out' => 'nullable|date_format:H:i',
+            'date' => 'required|date',
+            'check_in' => 'required|date_format:H:i',
+            'check_out' => 'nullable|date_format:H:i',
             'status' => 'required|in:present,absent,late,half_day,holiday,leave',
         ]);
 
+        $firstEmployee = \App\Models\Employee::findOrFail($validated['employee_ids'][0]);
+        $propertyId = $firstEmployee->property_id;
+
         foreach ($validated['employee_ids'] as $employeeId) {
             Attendance::updateOrCreate(
-                ['employee_id' => $employeeId, 'attendance_date' => $validated['attendance_date']],
+                ['employee_id' => $employeeId, 'date' => $validated['date']],
                 [
-                    'clock_in' => $validated['clock_in'],
-                    'clock_out' => $validated['clock_out'],
+                    'property_id' => $propertyId,
+                    'check_in' => $validated['check_in'],
+                    'check_out' => $validated['check_out'],
                     'status' => $validated['status'],
                 ]
             );
@@ -84,7 +91,7 @@ class AttendanceController extends Controller
 
     public function report(Request $request): Response
     {
-        $this->authorize('viewAny', Attendance::class);
+        $this->authorize('manage-attendance');
 
         $query = Attendance::with('employee.department', 'employee.designation');
         if ($request->filled('start_date')) {
@@ -109,7 +116,7 @@ class AttendanceController extends Controller
     public function edit(int $id): Response
     {
         $attendance = Attendance::findOrFail($id);
-        $this->authorize('update', $attendance);
+        $this->authorize('manage-attendance');
 
         return $this->renderInertia('HR/Attendances/Edit', [
             'attendance' => $attendance,
@@ -119,10 +126,10 @@ class AttendanceController extends Controller
     public function update(Request $request, int $id): RedirectResponse
     {
         $attendance = Attendance::findOrFail($id);
-        $this->authorize('update', $attendance);
+        $this->authorize('manage-attendance');
         $validated = $request->validate([
-            'clock_in' => 'required|date_format:H:i',
-            'clock_out' => 'nullable|date_format:H:i|after:clock_in',
+            'check_in' => 'required|date_format:H:i',
+            'check_out' => 'nullable|date_format:H:i|after:check_in',
             'status' => 'required|in:present,absent,late,half_day,holiday,leave',
             'notes' => 'nullable|string',
         ]);
@@ -135,7 +142,7 @@ class AttendanceController extends Controller
     public function destroy(int $id): RedirectResponse
     {
         $attendance = Attendance::findOrFail($id);
-        $this->authorize('delete', $attendance);
+        $this->authorize('manage-attendance');
         $attendance->delete();
 
         return $this->redirectRoute('hr.attendances.index', 'Attendance deleted successfully');

@@ -15,17 +15,17 @@ class TableController extends Controller
 
     public function index(): Response
     {
-        $this->authorize('viewAny', Table::class);
+        $this->authorize('manage-tables');
 
         return $this->renderInertia('Restaurant/Tables/Index', [
-            'tables' => Table::with('outlet')->paginate($this->getPerPage()),
+            'tables' => Table::with('outlet')->orderBy('created_at', 'desc')->paginate($this->getPerPage()),
             'filters' => $this->getFilterParams(),
         ]);
     }
 
     public function create(): Response
     {
-        $this->authorize('create', Table::class);
+        $this->authorize('manage-tables');
 
         return $this->renderInertia('Restaurant/Tables/Create', [
             'outlets' => $this->outletRepo->all(),
@@ -34,7 +34,7 @@ class TableController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $this->authorize('create', Table::class);
+        $this->authorize('manage-tables');
         $validated = $request->validate([
             'outlet_id' => 'required|exists:outlets,id',
             'table_number' => 'required|string|max:20',
@@ -56,7 +56,7 @@ class TableController extends Controller
     public function edit(int $id): Response
     {
         $table = Table::findOrFail($id);
-        $this->authorize('update', $table);
+        $this->authorize('manage-tables');
 
         return $this->renderInertia('Restaurant/Tables/Edit', [
             'table' => $table,
@@ -67,7 +67,7 @@ class TableController extends Controller
     public function update(Request $request, int $id): RedirectResponse
     {
         $table = Table::findOrFail($id);
-        $this->authorize('update', $table);
+        $this->authorize('manage-tables');
         $validated = $request->validate([
             'outlet_id' => 'required|exists:outlets,id',
             'table_number' => 'required|string|max:20',
@@ -89,7 +89,7 @@ class TableController extends Controller
     public function updateStatus(Request $request, int $id): RedirectResponse
     {
         $table = Table::findOrFail($id);
-        $this->authorize('update', $table);
+        $this->authorize('manage-tables');
         $validated = $request->validate(['is_available' => 'required|boolean']);
 
         $table->update($validated);
@@ -100,7 +100,7 @@ class TableController extends Controller
     public function destroy(int $id): RedirectResponse
     {
         $table = Table::findOrFail($id);
-        $this->authorize('delete', $table);
+        $this->authorize('manage-tables');
         $table->delete();
 
         return $this->redirectRoute('restaurant.tables.index', 'Table deleted successfully');

@@ -1,12 +1,12 @@
 import { forwardRef } from 'react';
 import { cn } from '@/Lib/utils';
 
-const Input = forwardRef(({ className, type = 'text', label, error, ...props }, ref) => {
+const Input = forwardRef(({ className, type = 'text', label, error, required, ...props }, ref) => {
     return (
         <div className="w-full">
             {label && (
                 <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                    {label}
+                    {label}{required && <span className="ml-0.5 text-red-500">*</span>}
                 </label>
             )}
             <input

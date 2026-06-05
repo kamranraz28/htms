@@ -50,9 +50,17 @@ abstract class BaseRepository implements BaseRepositoryInterface
         return $this->findOrFail($id)->delete();
     }
 
-    public function paginate($perPage = 15): LengthAwarePaginator
+    public function paginate($perPage = 15, array $with = [], array $withCount = [], array $orderBy = []): LengthAwarePaginator
     {
-        return $this->model->paginate($perPage);
+        $query = $this->model->with($with)->withCount($withCount);
+
+        if (!empty($orderBy)) {
+            foreach ($orderBy as $column => $direction) {
+                $query->orderBy($column, $direction);
+            }
+        }
+
+        return $query->paginate($perPage);
     }
 
     public function findByField($field, $value): Collection

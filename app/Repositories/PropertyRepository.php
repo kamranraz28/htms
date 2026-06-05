@@ -19,6 +19,6 @@ class PropertyRepository extends BaseRepository implements PropertyRepositoryInt
 
     public function getActiveProperties()
     {
-        return $this->model->where('status', 'active')->get();
+        return $this->model->where('status', true)->get();
     }
 }

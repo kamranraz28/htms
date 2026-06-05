@@ -1,10 +1,5 @@
-import { Head } from '@inertiajs/react';
+import Form from './Form';
 
-export default function CreatePage() {
-  return (
-    <>
-      <Head title='HR Departments Create' />
-      <div className='p-6'><h1 className='text-2xl font-semibold'>HR Departments Create</h1></div>
-    </>
-  );
+export default function Create(props) {
+    return <Form {...props} />;
 }

@@ -20,7 +20,9 @@ class AccountingService extends BaseService
         return $this->tryCatch(function () use ($data) {
             $entry = $this->journalRepo->create([
                 'property_id'    => $data['property_id'],
+                'entry_number'   => $data['entry_number'] ?? ('JE-' . strtoupper(Str::random(8))),
                 'entry_date'     => $data['entry_date'],
+                'type'           => $data['type'] ?? 'general',
                 'reference_type' => $data['reference_type'] ?? null,
                 'reference_id'   => $data['reference_id'] ?? null,
                 'description'    => $data['description'],
@@ -46,7 +48,7 @@ class AccountingService extends BaseService
                 return $this->error('Journal entry does not balance: Debits (' . $debitTotal . ') != Credits (' . $creditTotal . ')');
             }
 
-            return $this->success($entry->load('lines.account'), 'Journal entry created');
+            return $this->success($entry->load('lines.chartOfAccount'), 'Journal entry created');
         });
     }
 
@@ -61,13 +63,13 @@ class AccountingService extends BaseService
     public function generateBalanceSheet($propertyId, $date): array
     {
         return $this->tryCatch(function () use ($propertyId, $date) {
-            $assets  = $this->coaRepo->findByField('property_id', $propertyId)->where('type', 'asset');
-            $liabilities = $this->coaRepo->findByField('property_id', $propertyId)->where('type', 'liability');
-            $equity  = $this->coaRepo->findByField('property_id', $propertyId)->where('type', 'equity');
+            $assets  = $this->coaRepo->findByField('property_id', $propertyId)->where('account_type', 'asset');
+            $liabilities = $this->coaRepo->findByField('property_id', $propertyId)->where('account_type', 'liability');
+            $equity  = $this->coaRepo->findByField('property_id', $propertyId)->where('account_type', 'equity');
 
-            $totalAssets      = $assets->sum('balance');
-            $totalLiabilities = $liabilities->sum('balance');
-            $totalEquity      = $equity->sum('balance');
+            $totalAssets      = $assets->sum('current_balance');
+            $totalLiabilities = $liabilities->sum('current_balance');
+            $totalEquity      = $equity->sum('current_balance');
 
             return $this->success([
                 'as_of_date'         => $date,
@@ -88,11 +90,11 @@ class AccountingService extends BaseService
             $invoices = $this->invoiceRepo->findByField('property_id', $propertyId)
                 ->whereBetween('created_at', [$startDate, $endDate]);
 
-            $revenue = $invoices->sum('total_amount');
+            $revenue = $invoices->sum('total_due');
             $expenses = $this->journalRepo->findByDateRange($propertyId, $startDate, $endDate)
-                ->load('lines.account')
+                ->load('lines.chartOfAccount')
                 ->flatMap->lines
-                ->filter(fn($l) => $l->account?->type === 'expense')
+                ->filter(fn($l) => $l->chartOfAccount?->account_type === 'expense')
                 ->sum('debit_amount');
 
             return $this->success([

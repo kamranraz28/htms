@@ -17,40 +17,47 @@ class MenuItem extends Model
 
     protected $fillable = [
         'outlet_id',
-        'menu_category_id',
+        'category_id',
         'property_id',
-        'code',
         'name',
         'description',
+        'short_description',
         'price',
-        'cost',
+        'cost_price',
+        'tax_type',
         'tax_percentage',
-        'is_taxable',
-        'is_available',
-        'is_featured',
-        'allergen_info',
-        'ingredients',
-        'nutritional_info',
+        'vat_percentage',
+        'discount_percentage',
         'preparation_time',
         'image',
-        'display_order',
-        'status',
+        'ingredients',
+        'is_vegetarian',
+        'is_vegan',
+        'is_spicy',
+        'is_signature',
+        'is_available',
+        'sort_order',
+        'created_by',
     ];
 
     protected function casts(): array
     {
         return [
             'price' => 'decimal:2',
-            'cost' => 'decimal:2',
+            'cost_price' => 'decimal:2',
             'tax_percentage' => 'decimal:2',
-            'is_taxable' => 'boolean',
-            'is_available' => 'boolean',
-            'is_featured' => 'boolean',
-            'allergen_info' => 'json',
-            'ingredients' => 'json',
-            'nutritional_info' => 'json',
+            'vat_percentage' => 'decimal:2',
+            'discount_percentage' => 'decimal:2',
             'preparation_time' => 'integer',
-            'display_order' => 'integer',
+            'sort_order' => 'integer',
+            'is_vegetarian' => 'boolean',
+            'is_vegan' => 'boolean',
+            'is_spicy' => 'boolean',
+            'is_signature' => 'boolean',
+            'is_available' => 'boolean',
+            'ingredients' => 'json',
+            'images' => 'json',
+            'allergens' => 'json',
             'deleted_at' => 'datetime',
         ];
     }
@@ -62,7 +69,7 @@ class MenuItem extends Model
 
     public function menuCategory(): BelongsTo
     {
-        return $this->belongsTo(MenuCategory::class);
+        return $this->belongsTo(MenuCategory::class, 'category_id');
     }
 
     public function property(): BelongsTo

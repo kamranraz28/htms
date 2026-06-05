@@ -20,14 +20,14 @@ class MenuCategory extends Model
         'property_id',
         'name',
         'description',
-        'display_order',
+        'sort_order',
         'is_active',
     ];
 
     protected function casts(): array
     {
         return [
-            'display_order' => 'integer',
+            'sort_order' => 'integer',
             'is_active' => 'boolean',
             'deleted_at' => 'datetime',
         ];
@@ -45,6 +45,6 @@ class MenuCategory extends Model
 
     public function menuItems(): HasMany
     {
-        return $this->hasMany(MenuItem::class);
+        return $this->hasMany(MenuItem::class, 'category_id');
     }
 }

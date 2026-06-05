@@ -1,10 +1,4 @@
-import { Head } from '@inertiajs/react';
-
-export default function EditPage() {
-  return (
-    <>
-      <Head title='Restaurant MenuCategories Edit' />
-      <div className='p-6'><h1 className='text-2xl font-semibold'>Restaurant MenuCategories Edit</h1></div>
-    </>
-  );
+import Form from './Form';
+export default function Edit({ menuCategory, outlets = [], properties = [] }) {
+    return <Form category={menuCategory} outlets={outlets} properties={properties} />;
 }

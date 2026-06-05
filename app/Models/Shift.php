@@ -7,13 +7,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Traits\AuditableTrait;
 
 class Shift extends Model
 {
     /** @use HasFactory<ShiftFactory> */
-    use HasFactory, SoftDeletes, AuditableTrait;
+    use HasFactory, AuditableTrait;
 
     protected $fillable = [
         'property_id',
@@ -21,24 +20,21 @@ class Shift extends Model
         'name',
         'start_time',
         'end_time',
-        'break_duration',
-        'flexible_clock_in',
-        'flexible_clock_out',
-        'grace_period',
-        'description',
-        'status',
+        'late_threshold_minutes',
+        'early_exit_threshold_minutes',
+        'is_night_shift',
+        'is_active',
     ];
 
     protected function casts(): array
     {
         return [
-            'start_time' => 'datetime:H:i',
-            'end_time' => 'datetime:H:i',
-            'break_duration' => 'integer',
-            'flexible_clock_in' => 'datetime:H:i',
-            'flexible_clock_out' => 'datetime:H:i',
-            'grace_period' => 'integer',
-            'deleted_at' => 'datetime',
+            'start_time' => 'string',
+            'end_time' => 'string',
+            'late_threshold_minutes' => 'integer',
+            'early_exit_threshold_minutes' => 'integer',
+            'is_night_shift' => 'boolean',
+            'is_active' => 'boolean',
         ];
     }
 

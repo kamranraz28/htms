@@ -4,9 +4,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/Card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/Table';
 import { formatCurrency } from '@/Lib/utils';
 
-export default function TrialBalance({ data = [] }) {
-    const totalDebit = data.reduce((s, r) => s + Number(r.debit || 0), 0);
-    const totalCredit = data.reduce((s, r) => s + Number(r.credit || 0), 0);
+export default function TrialBalance({ data = {} }) {
+    const accounts = Array.isArray(data.accounts) ? data.accounts : [];
+    const totalDebit = accounts.reduce((s, r) => s + Number(r.debit || 0), 0);
+    const totalCredit = accounts.reduce((s, r) => s + Number(r.credit || 0), 0);
 
     return (
         <AuthenticatedLayout header="Trial Balance">
@@ -17,8 +18,8 @@ export default function TrialBalance({ data = [] }) {
                     <Table>
                         <TableHeader><TableRow><TableHead>Account</TableHead><TableHead className="text-right">Debit</TableHead><TableHead className="text-right">Credit</TableHead></TableRow></TableHeader>
                         <TableBody>
-                            {data.map((row, i) => (
-                                <TableRow key={i}><TableCell>{row.account?.name || row.name}</TableCell><TableCell className="text-right">{row.debit ? formatCurrency(row.debit) : '-'}</TableCell><TableCell className="text-right">{row.credit ? formatCurrency(row.credit) : '-'}</TableCell></TableRow>
+                            {accounts.map((row, i) => (
+                                <TableRow key={i}><TableCell>{row.account_name || row.account_code}</TableCell><TableCell className="text-right">{row.debit ? formatCurrency(row.debit) : '-'}</TableCell><TableCell className="text-right">{row.credit ? formatCurrency(row.credit) : '-'}</TableCell></TableRow>
                             ))}
                         </TableBody>
                     </Table>

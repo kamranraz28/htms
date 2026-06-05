@@ -1,22 +1,16 @@
-import { useState } from 'react';
 import { router, Link } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { PageHeader } from '@/Components/ui/PageHeader';
 import { Button } from '@/Components/ui/Button';
 import { DataTable } from '@/Components/ui/DataTable';
 import { StatusBadge } from '@/Components/ui/StatusBadge';
-import { Dialog, DialogTitle } from '@/Components/ui/Dialog';
 import { formatDate } from '@/Lib/utils';
+import { confirmDelete } from '@/Lib/confirmDelete';
 
 export default function Index({ laundry = [] }) {
-    const [deleteId, setDeleteId] = useState(null);
-
-    const handleDelete = () => {
-        if (!deleteId) return;
-        router.delete(`/housekeeping/laundry/${deleteId}`, {
-            preserveScroll: true,
-            onSuccess: () => setDeleteId(null),
-        });
+    const handleDelete = async (id) => {
+        const confirmed = await confirmDelete({ title: 'Delete Laundry Item?' });
+        if (confirmed) router.delete(`/housekeeping/laundry/${id}`, { preserveScroll: true });
     };
 
     const columns = [
@@ -32,24 +26,15 @@ export default function Index({ laundry = [] }) {
                 <Link href={`/housekeeping/laundry/${row.id}/edit`}>
                     <Button variant="ghost" size="sm">Edit</Button>
                 </Link>
-                <Button variant="ghost" size="sm" onClick={() => setDeleteId(row.id)}>Delete</Button>
+                <Button variant="ghost" size="sm" onClick={() => handleDelete(row.id)}>Delete</Button>
             </div>
         )},
     ];
 
     return (
-        <AuthenticatedLayout header="Laundry Management">
-            <PageHeader title="Laundry" description="Track laundry items" actions={<Link href="/housekeeping/laundry/create"><Button>+ Add Laundry</Button></Link>} />
+        <AuthenticatedLayout header="Laundry">
+            <PageHeader title="Laundry" description="Manage laundry items" actions={<Link href="/housekeeping/laundry/create"><Button>+ Add Laundry</Button></Link>} />
             <DataTable columns={columns} data={laundry} searchPlaceholder="Search laundry..." />
-
-            <Dialog open={!!deleteId} onClose={() => setDeleteId(null)}>
-                <DialogTitle>Delete Laundry Item</DialogTitle>
-                <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">Are you sure? This action cannot be undone.</p>
-                <div className="mt-6 flex justify-end gap-3">
-                    <Button variant="outline" onClick={() => setDeleteId(null)}>Cancel</Button>
-                    <Button variant="destructive" onClick={handleDelete}>Delete</Button>
-                </div>
-            </Dialog>
         </AuthenticatedLayout>
     );
 }

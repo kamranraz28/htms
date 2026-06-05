@@ -16,11 +16,13 @@ class JournalEntryLine extends Model
 
     protected $fillable = [
         'journal_entry_id',
-        'chart_of_account_id',
+        'account_id',
         'cost_center_id',
         'debit_amount',
         'credit_amount',
         'description',
+        'reference_type',
+        'reference_id',
     ];
 
     protected function casts(): array
@@ -39,7 +41,12 @@ class JournalEntryLine extends Model
 
     public function chartOfAccount(): BelongsTo
     {
-        return $this->belongsTo(ChartOfAccount::class);
+        return $this->belongsTo(ChartOfAccount::class, 'account_id');
+    }
+
+    public function account(): BelongsTo
+    {
+        return $this->belongsTo(ChartOfAccount::class, 'account_id');
     }
 
     public function costCenter(): BelongsTo

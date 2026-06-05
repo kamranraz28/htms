@@ -15,7 +15,7 @@ class AccountReportController extends Controller
     {
         $this->authorize('viewFinancialReports');
 
-        $result = $this->accountingService->getBalanceSheet($request->only(['property_id', 'as_of_date']));
+        $result = $this->accountingService->generateBalanceSheet($request->input('property_id'), $request->input('as_of_date', now()));
 
         return $this->renderInertia('Accounting/Reports/BalanceSheet', [
             'data' => $result['data'] ?? [],
@@ -27,7 +27,7 @@ class AccountReportController extends Controller
     {
         $this->authorize('viewFinancialReports');
 
-        $result = $this->accountingService->getProfitAndLoss($request->only(['property_id', 'start_date', 'end_date']));
+        $result = $this->accountingService->generateProfitLoss($request->input('property_id'), $request->input('start_date'), $request->input('end_date'));
 
         return $this->renderInertia('Accounting/Reports/ProfitLoss', [
             'data' => $result['data'] ?? [],
@@ -39,7 +39,7 @@ class AccountReportController extends Controller
     {
         $this->authorize('viewFinancialReports');
 
-        $result = $this->accountingService->getTrialBalance($request->only(['property_id', 'as_of_date']));
+        $result = $this->accountingService->generateTrialBalance($request->input('property_id'), $request->input('as_of_date', now()));
 
         return $this->renderInertia('Accounting/Reports/TrialBalance', [
             'data' => $result['data'] ?? [],
@@ -51,11 +51,25 @@ class AccountReportController extends Controller
     {
         $this->authorize('viewFinancialReports');
 
-        $result = $this->accountingService->getCashFlow($request->only(['property_id', 'start_date', 'end_date']));
+        $result = $this->accountingService->generateTrialBalance($request->input('property_id'), $request->input('end_date', now()));
 
         return $this->renderInertia('Accounting/Reports/CashFlow', [
             'data' => $result['data'] ?? [],
             'filters' => $request->only(['property_id', 'start_date', 'end_date']),
+        ]);
+    }
+
+    public function vatReport(Request $request): Response
+    {
+        $this->authorize('viewFinancialReports');
+
+        $vatRate = $request->input('vat_rate', 15);
+        $totalSales = $request->input('total_sales', 0);
+        $result = $this->accountingService->calculateVat($totalSales, $vatRate);
+
+        return $this->renderInertia('Accounting/Reports/VatReport', [
+            'data' => $result['data'] ?? $result,
+            'filters' => $request->only(['property_id', 'start_date', 'end_date', 'vat_rate']),
         ]);
     }
 }

@@ -21,27 +21,20 @@ class LeaveType extends Model
         'name',
         'description',
         'days_per_year',
-        'is_carry_forward',
-        'carry_forward_limit',
+        'carry_forward',
+        'carry_forward_days',
         'is_paid',
-        'requires_approval',
-        'min_days_notice',
-        'max_consecutive_days',
-        'gender_restriction',
-        'status',
+        'is_active',
     ];
 
     protected function casts(): array
     {
         return [
             'days_per_year' => 'integer',
-            'is_carry_forward' => 'boolean',
-            'carry_forward_limit' => 'integer',
+            'carry_forward' => 'boolean',
+            'carry_forward_days' => 'integer',
             'is_paid' => 'boolean',
-            'requires_approval' => 'boolean',
-            'min_days_notice' => 'integer',
-            'max_consecutive_days' => 'integer',
-            'deleted_at' => 'datetime',
+            'is_active' => 'boolean',
         ];
     }
 

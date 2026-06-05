@@ -6,34 +6,28 @@ use Database\Factories\ShiftAssignmentFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Traits\AuditableTrait;
 
 class ShiftAssignment extends Model
 {
     /** @use HasFactory<ShiftAssignmentFactory> */
-    use HasFactory, SoftDeletes, AuditableTrait;
+    use HasFactory, AuditableTrait;
 
     protected $fillable = [
         'employee_id',
         'shift_id',
         'property_id',
-        'assignment_date',
-        'start_time',
-        'end_time',
-        'is_overtime',
-        'notes',
-        'status',
+        'start_date',
+        'end_date',
+        'is_recurring',
     ];
 
     protected function casts(): array
     {
         return [
-            'assignment_date' => 'date',
-            'start_time' => 'datetime:H:i',
-            'end_time' => 'datetime:H:i',
-            'is_overtime' => 'boolean',
-            'deleted_at' => 'datetime',
+            'start_date' => 'date',
+            'end_date' => 'date',
+            'is_recurring' => 'boolean',
         ];
     }
 
